@@ -9,4 +9,5 @@ dependencies = [
     "mcp[all,server]>=1.26.0",
     "pydantic>=2.12.5",
     "python-dotenv>=1.2.1",
+    "debugpy>=1.8.20",
 ]
