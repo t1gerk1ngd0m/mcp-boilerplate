@@ -3,29 +3,46 @@ import sys
 from pathlib import Path
 from datetime import datetime
 
-def setup_logging(log_dir: str = "logs", log_level: int = logging.INFO) -> None:
-    """
-    Sets up logging configuration.
 
+def setup_logging(level: str = "INFO", log_to_file: bool = True) -> logging.Logger:
+    """MCPサーバー用のロギング設定
     Args:
-        log_dir (str): Directory where log files will be stored.
-        log_level (int): Logging level (e.g., logging.INFO, logging.DEBUG).
+        level (str): ログレベル (例: "DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL")
+        log_to_file (bool): ログをファイルに保存するかどうか
+        
+    RETURNS:
+        設定済みのloggerインスタンス
     """
-    # Create log directory if it doesn't exist
-    Path(log_dir).mkdir(parents=True, exist_ok=True)
 
-    # Create a timestamped log file name
-    log_filename = datetime.now().strftime("log_%Y%m%d_%H%M%S.log")
-    log_filepath = Path(log_dir) / log_filename
+    # ログディレクトリの作成
+    log_dir = Path("logs")
+    log_dir.mkdir(exist_ok=True)
 
-    # Configure logging
-    logging.basicConfig(
-        level=log_level,
-        format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
-        handlers=[
-            logging.FileHandler(log_filepath),
-            logging.StreamHandler(sys.stdout)
-        ]
+    # フォーマッターの設定
+    formatter = logging.Formatter(
+        "%(asctime)s - %(name)s - %(levelname)s - [%(filename)s:%(lineno)d] - %(message)s",
+        datefmt="%Y-%m-%d %H:%M:%S",
     )
 
-    logging.info(f"Logging initialized. Log file: {log_filepath}")
+    # ルートロガーの設定
+    logger = logging.getLogger("mcp_server")
+    logger.setLevel(level)
+
+    # コンソールハンドラーの設定
+    console_handler = logging.StreamHandler(sys.stdout)
+    console_handler.setLevel(level)
+    console_handler.setFormatter(formatter)
+    logger.addHandler(console_handler)
+
+    # ファイルハンドラーの設定(日付ごとにローテーション)
+    if log_to_file:
+        log_file = log_dir / f"mcp-server-{datetime.now().strftime('%Y%m%d')}.log"
+        file_handler = logging.FileHandler(log_file, encoding="utf-8")
+        file_handler.setLevel(level)
+        file_handler.setFormatter(formatter)
+        logger.addHandler(file_handler)
+
+    return logger
+
+
+logger = setup_logging(level="DEBUG")

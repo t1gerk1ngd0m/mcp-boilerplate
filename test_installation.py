@@ -23,7 +23,7 @@ async def test_installation():
 
     # ツール登録のテスト
     @server.list_tools()
-    async def handle_list_tools() -> list[types.Tool]:
+    async def handle_list_tools() -> list[types.Tool]:  # type: ignore
         """利用可能なツールを返す"""
         return [
             types.Tool(
@@ -37,8 +37,8 @@ async def test_installation():
         ]
 
     @server.call_tool()
-    async def handle_call_tool(
-        name: str, arguments: dict | None
+    async def handle_call_tool(  # type: ignore
+        name: str, arguments: dict[str, object] | None
     ) -> list[types.TextContent]:
         """ツール呼び出しを処理する"""
         if name == "test_tool":
